@@ -1,0 +1,98 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "plugins": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "featured": {
+              "type": "boolean",
+              "default": false
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "enum": ["plugin", "canvas", "theme"],
+              "default": "plugin"
+            },
+            "previews": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/preview"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": ["kind"],
+                "properties": { "kind": { "const": "canvas" } }
+              },
+              "then": {
+                "required": ["previews"],
+                "properties": { "previews": { "minItems": 1 } }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "$defs": {
+      "preview": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "data": {
+    "plugins": [
+      {
+        "id": "example-plugin",
+        "repo": "https://github.com/example/example-plugin",
+        "featured": true,
+        "categories": ["utility", "productivity"],
+        "kind": "plugin",
+        "previews": [
+          {
+            "url": "https://example.com/preview.png",
+            "alt": "Example preview"
+          }
+        ]
+      },
+      {
+        "id": "example-canvas",
+        "repo": "https://github.com/example/example-canvas",
+        "featured": false,
+        "categories": ["design", "creativity"],
+        "kind": "canvas",
+        "previews": [
+          {
+            "url": "https://example.com/preview-canvas.png",
+            "alt": "Example canvas preview"
+          }
+        ]
+      }
+    ]
+  }
+}
