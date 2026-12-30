@@ -1,98 +1,629 @@
 {
-  "schema": {
-    "type": "object",
-    "properties": {
-      "plugins": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "repo": {
-              "type": "string"
-            },
-            "featured": {
-              "type": "boolean",
-              "default": false
-            },
-            "categories": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "kind": {
-              "type": "string",
-              "enum": ["plugin", "canvas", "theme"],
-              "default": "plugin"
-            },
-            "previews": {
-              "type": "array",
-              "maxItems": 8,
-              "items": {
-                "$ref": "#/$defs/preview"
+  "$defs": {
+    "plugin": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "#/$defs/plugin-metadata"
+        }
+      },
+      "x-functions": {
+        "getCommands": {
+          "output": {
+            "$ref": "#/$defs/plugin-commands"
+          }
+        },
+        "cleanup": {},
+        "getConfigSchema": {
+          "output": {
+            "type": "object"
+          }
+        },
+        "validateConfig": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "config": {
+                "type": "object"
               }
             }
           },
-          "allOf": [
-            {
-              "if": {
-                "required": ["kind"],
-                "properties": { "kind": { "const": "canvas" } }
-              },
-              "then": {
-                "required": ["previews"],
-                "properties": { "previews": { "minItems": 1 } }
-              }
-            }
-          ]
+          "output": {
+            "type": "boolean"
+          }
+        },
+        "healthCheck": {
+          "output": {
+            "$ref": "#/$defs/plugin-health-status"
+          }
         }
       }
     },
-    "$defs": {
-      "preview": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string"
-          },
-          "alt": {
+    "plugins": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plugin"
+      }
+    },
+    "plugin-capability": {
+      "type": "string",
+      "enum": [
+        "commands",
+        "analysis",
+        "spec-generation",
+        "project-modeling",
+        "dependency-analysis",
+        "environment-probing",
+        "simulation",
+        "repair-planning",
+        "validation",
+        "reporting"
+      ]
+    },
+    "plugin-category": {
+      "type": "string",
+      "enum": [
+        "utility",
+        "productivity",
+        "design",
+        "creativity",
+        "analytics",
+        "integration",
+        "automation",
+        "collaboration",
+        "communication",
+        "security",
+        "testing",
+        "deployment",
+        "monitoring",
+        "reporting"
+      ]
+    },
+    "plugin-command": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
             "type": "string"
           }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plugin-command-option"
+          }
+        }
+      },
+      "x-functions": {
+        "handler": {
+          "input": {
+            "type": "object"
+          },
+          "output": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "plugin-commands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plugin-command"
+      }
+    },
+    "plugin-command-option": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/plugin-command-option-type"
+        },
+        "required": {
+          "type": "boolean",
+          "default": false
+        },
+        "default": {},
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "plugin-command-option-type": {
+      "type": "string",
+      "enum": ["string", "number", "boolean", "array"]
+    },
+    "plugin-context": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "type": "object"
+        }
+      }
+    },
+    "plugin-health-status": {
+      "type": "string",
+      "enum": ["healthy", "degraded", "unhealthy", "unknown"]
+    },
+    "plugin-lifecycle-status": {
+      "type": "string",
+      "enum": ["discovered", "validated", "loaded", "initialized", "active", "disabled", "failed", "unloaded"]
+    },
+    "plugin-loader": {
+      "type": "object",
+      "x-functions": {
+        "loadPluginsFromDirectory": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "directory": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "$ref": "#/$defs/plugins"
+          }
+        },
+        "loadPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginPath": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "$ref": "#/$defs/plugin"
+          }
+        },
+        "validatePlugin": {
+          "input": {
+            "$ref": "#/$defs/plugin"
+          },
+          "output": {
+            "type": "boolean"
+          }
+        },
+        "getPluginDirectories": {
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "getLoadedPlugins": {
+          "output": {
+            "$ref": "#/$defs/plugins"
+          }
+        },
+        "getPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "$ref": "#/$defs/plugin"
+          }
+        },
+        "getPluginPath": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "getPluginState": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "$ref": "#/$defs/plugin-loader-state"
+          }
+        },
+        "loadAllPlugins": {
+          "output": {
+            "$ref": "#/$defs/plugins"
+          }
+        },
+        "unloadPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "plugin-loader-state": {
+      "type": "object",
+      "properties": {
+        "plugin": {
+          "$ref": "#/$defs/plugin"
+        },
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/plugin-lifecycle-status"
+        },
+        "lastError": {
+          "type": "string"
+        }
+      }
+    },
+    "plugin-metadata": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/plugin-category"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plugin-capability"
+          }
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plugin-permission"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabledByDefault": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "plugin-permission": {
+      "type": "string",
+      "enum": ["read", "write", "delete"]
+    },
+    "plugin-registry": {
+      "type": "object",
+      "x-functions": {
+        "registerPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginId": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "plugin-result-finding": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["info", "warning", "error", "critical"]
+        },
+        "description": {
+          "type": "string"
+        },
+        "affectedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "plugin-result": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "error": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plugin-result-finding"
+          }
+        },
+        "inferred": {
+          "type": "boolean"
         }
       }
     }
   },
-  "data": {
-    "plugins": [
-      {
-        "id": "example-plugin",
-        "repo": "https://github.com/example/example-plugin",
-        "featured": true,
-        "categories": ["utility", "productivity"],
-        "kind": "plugin",
-        "previews": [
-          {
-            "url": "https://example.com/preview.png",
-            "alt": "Example preview"
+  "type": "object",
+  "properties": {
+    "plugin-manager": {
+      "type": "object",
+      "x-functions": {
+        "initialize": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "config": {
+                "type": "object"
+              }
+            }
           }
-        ]
-      },
-      {
-        "id": "example-canvas",
-        "repo": "https://github.com/example/example-canvas",
-        "featured": false,
-        "categories": ["design", "creativity"],
-        "kind": "canvas",
-        "previews": [
-          {
-            "url": "https://example.com/preview-canvas.png",
-            "alt": "Example canvas preview"
+        },
+        "loadPlugins": {},
+        "loadPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginPath": {
+                "type": "string"
+              }
+            }
           }
-        ]
+        },
+        "unloadPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reloadPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "getRegistry": {
+          "output": {
+            "$ref": "#/$defs/plugin-registry"
+          }
+        },
+        "getLoader": {
+          "output": {
+            "$ref": "#/$defs/plugin-loader"
+          }
+        },
+        "executeCommand": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "commandName": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          },
+          "output": {
+            "type": "object"
+          }
+        },
+        "listCommands": {
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "command": {
+                  "type": "string"
+                },
+                "plugin": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "hasCommand": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "commandName": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "type": "boolean"
+          }
+        },
+        "getContext": {
+          "output": {
+            "$ref": "#/$defs/plugin-context"
+          }
+        },
+        "getPlugins": {
+          "output": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/plugin"
+            }
+          }
+        },
+        "getPlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "$ref": "#/$defs/plugin"
+          }
+        },
+        "listPluginStates": {
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "health": {
+                  "$ref": "#/$defs/plugin-health-status"
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/plugin-permission"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "enablePlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "disablePlugin": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "refreshPluginHealth": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "pluginId": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "$ref": "#/$defs/plugin-health-status"
+          }
+        }
       }
-    ]
+    }
   }
 }
